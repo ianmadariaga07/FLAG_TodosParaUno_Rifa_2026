@@ -19,3 +19,46 @@ html {
   font-family: "Open Sans", ui-sans-serif, system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* === ANUNCIO NEÓN ROJO (NUEVA FECHA) === */
+@keyframes neonRedPulse {
+  0%, 100% {
+    box-shadow:
+            0 0 12px rgba(255, 45, 85, 0.85),
+            0 0 28px rgba(225, 29, 72, 0.55),
+            inset 0 0 12px rgba(255, 255, 255, 0.2);
+    border-color: #ff6b86;
+  }
+  50% {
+    box-shadow:
+            0 0 20px rgba(255, 45, 85, 1),
+            0 0 42px rgba(239, 68, 68, 0.85),
+            0 0 60px rgba(225, 29, 72, 0.45),
+            inset 0 0 18px rgba(255, 255, 255, 0.32);
+    border-color: #ffb3c1;
+  }
+}
+
+@keyframes neonShineSweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  38%, 100% {
+    transform: translateX(260%) skewX(-24deg);
+  }
+}
+
+.neon-red-banner {
+  animation: neonRedPulse 2.2s ease-in-out infinite;
+}
+
+.neon-shine-layer {
+  animation: neonShineSweep 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-red-banner,
+  .neon-shine-layer {
+    animation: none;
+  }
+}

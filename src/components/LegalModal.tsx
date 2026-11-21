@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { X, ShieldCheck, CheckCircle2, Megaphone } from 'lucide-react';
 import { LEGAL_TERMS_SECTIONS, RAFFLE_CONFIG } from '../data/raffle.data';
 
 interface LegalModalProps {
@@ -62,6 +62,19 @@ export function LegalModal({ isOpen, onClose }: LegalModalProps) {
                         </div>
 
                         <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-slate-700 leading-relaxed text-justify">
+                            {/* Aviso de actualización oficial */}
+                            <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs sm:text-sm flex items-start gap-3 text-left">
+                                <Megaphone size={18} className="text-red-600 shrink-0 mt-0.5" />
+                                <div>
+                                    <strong className="uppercase tracking-wide block text-red-700">
+                                        Aviso importante — Actualización de fecha
+                                    </strong>
+                                    El sorteo se reprogramó al <strong>{RAFFLE_CONFIG.drawDateText} a las {RAFFLE_CONFIG.drawTimeText}</strong>.
+                                    Cierre de venta y registro de boletos: <strong>{RAFFLE_CONFIG.salesCloseText}</strong>.
+                                    Todos los boletos adquiridos previamente conservan plena validez y los plazos de entrega de premios se ajustan a la nueva fecha.
+                                </div>
+                            </div>
+
                             <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm">
                                 El presente documento establece las bases legales que rigen la campaña de recaudación y sorteo denominado{' '}
                                 <strong>“{RAFFLE_CONFIG.campaignName}”</strong>, organizado por el <strong>{RAFFLE_CONFIG.teamName}</strong> a
@@ -73,9 +86,9 @@ export function LegalModal({ isOpen, onClose }: LegalModalProps) {
                             {LEGAL_TERMS_SECTIONS.map((sec) => (
                                 <section key={sec.numeral} className="space-y-2.5">
                                     <h4 className="font-extrabold text-[#ee7d31] text-sm sm:text-base tracking-wide uppercase flex items-center gap-2">
-                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#ee7d31]/15 text-[#ee7d31] text-xs font-black">
-                      {sec.numeral}
-                    </span>
+                                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#ee7d31]/15 text-[#ee7d31] text-xs font-black">
+                                            {sec.numeral}
+                                        </span>
                                         {sec.title}
                                     </h4>
                                     <div className="space-y-2.5 pl-1 sm:pl-8">
@@ -90,10 +103,10 @@ export function LegalModal({ isOpen, onClose }: LegalModalProps) {
                         </div>
 
                         <div className="px-6 py-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-              <span className="text-xs text-slate-600 flex items-center gap-1.5 font-semibold">
-                <CheckCircle2 size={16} className="text-[#4187fb] shrink-0" />
-                Sorteo transparente mediante ruleta virtual independiente
-              </span>
+                            <span className="text-xs text-slate-600 flex items-center gap-1.5 font-semibold">
+                                <CheckCircle2 size={16} className="text-[#4187fb] shrink-0" />
+                                Sorteo {RAFFLE_CONFIG.drawShortDate} ({RAFFLE_CONFIG.drawTimeText}) • Ruleta virtual independiente
+                            </span>
                             <button
                                 type="button"
                                 onClick={onClose}
