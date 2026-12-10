@@ -46,9 +46,9 @@ export const RAFFLE_RESULTS = Object.freeze({
     statusLabel: 'Sorteo finalizado',
     drawCompletedDateText: 'Sábado 28 de noviembre de 2026',
     claimDeadlineText: 'Martes 1 de diciembre de 2026',
-    //Pegar solo el ID del video de YouTube, lo que va despues de v= o youtu.be/
-    youtubeVideoId: 'd00VwBAoiF0',
-    youtubeWatchUrl: 'https://www.youtube.com/watch?v=d00VwBAoiF0',
+    // Pegar solo el ID del video de YouTube, lo que va despues de v=, youtu.be/ o shorts/
+    youtubeVideoId: 'm-Iq33QCApI',
+    youtubeWatchUrl: 'https://www.youtube.com/watch?v=m-Iq33QCApI',
     finalTicketsSold: 141,
 });
 
@@ -75,7 +75,7 @@ export const PRIZES_LIST: readonly PrizeItem[] = Object.freeze([
         ],
         theme: 'mariachi',
         winner: {
-            name: 'POR CONFIRMAR (1.er Lugar)',
+            name: 'Emiliano Medina',
             folio: '#00',
         },
     },
@@ -94,7 +94,7 @@ export const PRIZES_LIST: readonly PrizeItem[] = Object.freeze([
         ],
         theme: 'alexa',
         winner: {
-            name: 'POR CONFIRMAR (2.º Lugar)',
+            name: 'Gerardo Saúl Nava Hernández',
             folio: '#00',
         },
     },
@@ -113,7 +113,7 @@ export const PRIZES_LIST: readonly PrizeItem[] = Object.freeze([
         ],
         theme: 'amazon',
         winner: {
-            name: 'POR CONFIRMAR (3.er Lugar)',
+            name: 'Brayan Fernando Castro Prado',
             folio: '#00',
         },
     },
