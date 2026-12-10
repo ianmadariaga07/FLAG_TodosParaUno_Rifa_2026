@@ -20,45 +20,100 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* === ANUNCIO NEÓN ROJO (NUEVA FECHA) === */
-@keyframes neonRedPulse {
-  0%, 100% {
-    box-shadow:
-            0 0 12px rgba(255, 45, 85, 0.85),
-            0 0 28px rgba(225, 29, 72, 0.55),
-            inset 0 0 12px rgba(255, 255, 255, 0.2);
-    border-color: #ff6b86;
-  }
-  50% {
-    box-shadow:
-            0 0 20px rgba(255, 45, 85, 1),
-            0 0 42px rgba(239, 68, 68, 0.85),
-            0 0 60px rgba(225, 29, 72, 0.45),
-            inset 0 0 18px rgba(255, 255, 255, 0.32);
-    border-color: #ffb3c1;
-  }
-}
-
-@keyframes neonShineSweep {
+/* === SISTEMA DORADO PREMIUM CON BRILLO DIAGONAL === */
+@keyframes goldShimmerSweep {
   0% {
-    transform: translateX(-140%) skewX(-24deg);
+    transform: translateX(-160%) skewX(-22deg);
   }
-  38%, 100% {
-    transform: translateX(260%) skewX(-24deg);
+  34%, 100% {
+    transform: translateX(280%) skewX(-22deg);
   }
 }
 
-.neon-red-banner {
-  animation: neonRedPulse 2.2s ease-in-out infinite;
+.gold-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
 }
 
-.neon-shine-layer {
-  animation: neonShineSweep 3.8s ease-in-out infinite;
+.gold-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 52%;
+  background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 251, 232, 0.52) 50%,
+          rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-160%) skewX(-22deg);
+  animation: goldShimmerSweep 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Cintilla fija superior en oro satinado */
+.gold-ribbon {
+  background: linear-gradient(
+          95deg,
+          #c68f20 0%,
+          #e4b84c 26%,
+          #f6dd8d 50%,
+          #e4b84c 74%,
+          #c68f20 100%
+  );
+  color: #1a2542;
+  border-bottom: 1px solid rgba(133, 89, 10, 0.3);
+}
+
+/* Botones principales dorados */
+.gold-pill-btn {
+  background: linear-gradient(
+          135deg,
+          #c7901f 0%,
+          #e6bb50 42%,
+          #f8df92 58%,
+          #cd9624 100%
+  );
+  color: #1a2542;
+  border: 1px solid rgba(255, 246, 210, 0.72);
+  box-shadow:
+          0 6px 18px rgba(133, 89, 10, 0.26),
+          inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.gold-pill-btn:hover {
+  filter: brightness(1.04);
+  box-shadow:
+          0 10px 24px rgba(133, 89, 10, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+/* Etiquetas / pills doradas (Finalizado, Ganador, Header) */
+.gold-badge {
+  background: linear-gradient(135deg, #fffdf4 0%, #fef2c0 54%, #f5d473 100%);
+  color: #784c07;
+  border: 1px solid rgba(198, 143, 32, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Tarjeta destacada de ganador confirmado y aviso legal */
+.gold-winner-card {
+  background: linear-gradient(145deg, #fffef9 0%, #fef6d6 58%, #f9e49c 100%);
+  color: #4a3006;
+  border: 1px solid rgba(198, 143, 32, 0.52);
+  box-shadow:
+          0 8px 22px rgba(176, 126, 22, 0.14),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .neon-red-banner,
-  .neon-shine-layer {
+  .gold-shimmer::after {
     animation: none;
+    display: none;
   }
 }

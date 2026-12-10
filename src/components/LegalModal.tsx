@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShieldCheck, CheckCircle2, Megaphone } from 'lucide-react';
-import { LEGAL_TERMS_SECTIONS, RAFFLE_CONFIG } from '../data/raffle.data';
+import { X, ShieldCheck, CheckCircle2, Trophy } from 'lucide-react';
+import {LEGAL_TERMS_SECTIONS, RAFFLE_CONFIG, RAFFLE_RESULTS} from '../data/raffle.data';
 
 interface LegalModalProps {
     readonly isOpen: boolean;
@@ -63,15 +63,15 @@ export function LegalModal({ isOpen, onClose }: LegalModalProps) {
 
                         <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-sm text-slate-700 leading-relaxed text-justify">
                             {/* Aviso de actualización oficial */}
-                            <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs sm:text-sm flex items-start gap-3 text-left">
-                                <Megaphone size={18} className="text-red-600 shrink-0 mt-0.5" />
+                            <div className="gold-winner-card gold-shimmer p-4 rounded-2xl text-xs sm:text-sm flex items-start gap-3 text-left">
+                                <Trophy size={18} className="text-[#b47b14] shrink-0 mt-0.5" />
                                 <div>
-                                    <strong className="uppercase tracking-wide block text-red-700">
-                                        Aviso importante — Actualización de fecha
+                                    <strong className="uppercase tracking-wide block text-[#784c07]">
+                                        Sorteo finalizado — Resultados publicados
                                     </strong>
-                                    El sorteo se reprogramó al <strong>{RAFFLE_CONFIG.drawDateText} a las {RAFFLE_CONFIG.drawTimeText}</strong>.
-                                    Cierre de venta y registro de boletos: <strong>{RAFFLE_CONFIG.salesCloseText}</strong>.
-                                    Todos los boletos adquiridos previamente conservan plena validez y los plazos de entrega de premios se ajustan a la nueva fecha.
+                                    El sorteo se realizó el <strong>{RAFFLE_RESULTS.drawCompletedDateText}</strong> mediante ruleta virtual
+                                    aleatoria documentada en video íntegro sin cortes. Los ganadores disponen hasta el{' '}
+                                    <strong>{RAFFLE_RESULTS.claimDeadlineText}</strong> (3 días naturales) para confirmar y reclamar su premio.
                                 </div>
                             </div>
 

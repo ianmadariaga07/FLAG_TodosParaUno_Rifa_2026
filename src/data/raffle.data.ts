@@ -42,6 +42,16 @@ export const RAFFLE_CONFIG = Object.freeze({
     },
 });
 
+export const RAFFLE_RESULTS = Object.freeze({
+    statusLabel: 'Sorteo finalizado',
+    drawCompletedDateText: 'Sábado 28 de noviembre de 2026',
+    claimDeadlineText: 'Martes 1 de diciembre de 2026',
+    //Pegar solo el ID del video de YouTube, lo que va despues de v= o youtu.be/
+    youtubeVideoId: 'd00VwBAoiF0',
+    youtubeWatchUrl: 'https://www.youtube.com/watch?v=d00VwBAoiF0',
+    finalTicketsSold: 141,
+});
+
 export const TICKET_PACK_OPTIONS: readonly TicketPackOption[] = Object.freeze([
     { count: 1, label: '1 Boleto', tag: '1 oportunidad en ruleta', star: 'jaffa' },
     { count: 2, label: '2 Boletos', tag: 'El más elegido', star: 'blueberry' },
@@ -64,6 +74,10 @@ export const PRIZES_LIST: readonly PrizeItem[] = Object.freeze([
             'Transferible a un tercero o donable directamente a la Fundación FLAG',
         ],
         theme: 'mariachi',
+        winner: {
+            name: 'POR CONFIRMAR (1.er Lugar)',
+            folio: '#00',
+        },
     },
     {
         id: 'premio-alexa',
@@ -79,6 +93,10 @@ export const PRIZES_LIST: readonly PrizeItem[] = Object.freeze([
             'Transferible a un tercero o donable directamente a la Fundación FLAG',
         ],
         theme: 'alexa',
+        winner: {
+            name: 'POR CONFIRMAR (2.º Lugar)',
+            folio: '#00',
+        },
     },
     {
         id: 'premio-amazon',
@@ -94,6 +112,10 @@ export const PRIZES_LIST: readonly PrizeItem[] = Object.freeze([
             'Transferible a un tercero o donable directamente a la Fundación FLAG',
         ],
         theme: 'amazon',
+        winner: {
+            name: 'POR CONFIRMAR (3.er Lugar)',
+            folio: '#00',
+        },
     },
 ]);
 
@@ -131,14 +153,14 @@ export const RAFFLE_FAQS: readonly FaqItem[] = Object.freeze([
             'Dentro de la campaña anual "Todos para uno" de la Fundación Lorena Alejandra Gallardo (FLAG IAP), la comunidad se organiza en comités para reunir el fondo que becará a un nuevo estudiante universitario durante dos años. El comité "Aragonenes" impulsa esta rifa de 200 boletos para alcanzar nuestra meta de aportación a la fundación.',
     },
     {
-        question: '¿Hasta cuándo puedo comprar boletos y cómo queda registrado?',
+        question: '¿Todavía puedo comprar boletos para esta rifa?',
         answer:
-            'La venta y registro de boletos cierra el mismo sábado 28 de noviembre de 2026 a la 1:00 PM (hora CDMX), una hora antes del sorteo. Puedes contactar por WhatsApp a cualquiera de los 4 integrantes del comité Aragonenes para solicitar los datos de transferencia bancaria ($100 MXN por boleto) o comprar tu boleto físico en la FES Aragón. Dentro del formulario oficial de Google también están los datos de transferencia; después subes tu comprobante y un integrante confirmará de recibido.',
+            'La venta y registro de boletos cerró oficialmente el sábado 28 de noviembre de 2026 a la 1:00 PM. Si aún deseas apoyar la beca universitaria, puedes conocer más formas de sumarte directamente en todosparauno.org.',
     },
     {
-        question: '¿Cómo se garantiza que el sorteo del 28 de noviembre sea transparente?',
+        question: '¿Cómo se garantizó la transparencia del sorteo del 28 de noviembre?',
         answer:
-            'El sorteo fue reprogramado al sábado 28 de noviembre de 2026 a las 2:00 PM (todos los boletos comprados previamente siguen 100% vigentes). Se realizará en transmisión en vivo utilizando una ruleta virtual aleatoria externa e independiente al comité organizador, de modo que los resultados son automatizados y públicos.',
+            'El sorteo se realizó el sábado 28 de noviembre de 2026 utilizando una ruleta virtual aleatoria externa e independiente al comité organizador. Para total transparencia, el proceso completo quedó documentado en un video íntegro y sin cortes disponible en la parte superior de esta misma página.',
     },
     {
         question: '¿Qué pasa si gano un premio y quiero cederlo o donarlo a la causa?',
@@ -153,7 +175,7 @@ export const LEGAL_TERMS_SECTIONS: readonly LegalSection[] = Object.freeze([
         title: 'ALCANCE, NUEVA FECHA Y MECÁNICA DEL SORTEO',
         paragraphs: [
             'La emisión de esta campaña está estrictamente limitada a un boletaje máximo de 200 unidades. El valor de aportación individual se fija en $100.00 (cien pesos 00/100 M.N.) por boleto. Por actualización oficial del comité organizador, el sorteo originalmente previsto para el 21 de noviembre se reprograma para el día sábado 28 de noviembre de 2026 a las 14:00 horas (2:00 PM, hora CDMX), cerrando definitivamente la venta y registro de boletos el mismo sábado 28 de noviembre de 2026 a las 13:00 horas (1:00 PM). Todos los boletos adquiridos y confirmados con anterioridad conservan íntegra y automáticamente su validez y participación.',
-            'El comité organizador queda facultado para transmitir el evento en vivo a través de los medios digitales o redes sociales oficiales del comité organizador para garantizar la total transparencia del proceso. La selección de los números ganadores se realizará mediante un sistema de ruleta virtual aleatoria de carácter externo e independiente al comité organizador, ejecutada en tiempo real durante la transmisión oficial. En virtud de la naturaleza algorítmica y automatizada de dicha herramienta digital, el comité organizador no tiene injerencia, control ni posibilidad de manipulación alguna sobre los resultados que arroje la plataforma, siendo el fallo de la ruleta virtual definitivo e inapelable.',
+            'Para garantizar la total transparencia del proceso, el sorteo fue documentado íntegramente mediante un video continuo y sin cortes, publicado de forma pública en el sitio web oficial y medios digitales del comité organizador. La selección de los folios ganadores se realizó mediante un sistema de ruleta virtual aleatoria de carácter externo e independiente al comité organizador. En virtud de la naturaleza algorítmica y automatizada de dicha herramienta digital, el comité organizador no tiene injerencia, control ni posibilidad de manipulación alguna sobre los resultados que arroje la plataforma, siendo el fallo de la ruleta virtual definitivo e inapelable.',
             'Para tener derecho a la reclamación y entrega de cualquier premio, el participante que resulte ganador deberá acreditar su identidad presentando obligatoriamente una identificación oficial con fotografía (INE, pasaporte o credencial escolar vigente) que coincida con el nombre registrado en la compra, así como exhibir el comprobante físico o digital de su boleto ganador. En el supuesto de que el ganador sea menor de edad, el premio únicamente podrá ser reclamado y entregado con la comparecencia y firma de su padre, madre o tutor legal, quien deberá presentar su respectiva identificación oficial.',
         ],
     },
@@ -170,8 +192,9 @@ export const LEGAL_TERMS_SECTIONS: readonly LegalSection[] = Object.freeze([
         numeral: 'III',
         title: 'PREMIO DE SEGUNDO LUGAR (Dispositivo Inteligente Alexa)',
         paragraphs: [
-            'El ganador del segundo lugar será acreedor a un (1) dispositivo inteligente de la familia Amazon Echo (comercialmente conocido como Alexa). La generación, versión, color y modelo específico del dispositivo quedarán sujetos a la disponibilidad comercial y a la disposición exclusiva del comité organizador, siendo anunciadas sus especificaciones definitivas durante la transmisión oficial del sorteo del 28 de noviembre de 2026.',
+            'El ganador del segundo lugar será acreedor a un (1) dispositivo inteligente de la familia Amazon Echo (comercialmente conocido como Alexa). La generación, versión, color y modelo específico del dispositivo quedarán sujetos a la disponibilidad comercial y a la disposición exclusiva del comité organizador, siendo anunciadas y mostradas sus especificaciones definitivas durante el video oficial del sorteo del 28 de noviembre de 2026.',
             'La entrega de este artículo se realizará única y exclusivamente de manera física, a partir de la validación del ganador posterior al 28 de noviembre de 2026, dentro de las instalaciones de la Facultad de Estudios Superiores Aragón (FES Aragón) o en un punto de encuentro seguro, céntrico y de mutuo acuerdo dentro de la Ciudad de México o Zona Metropolitana. El equipo organizador transfiere el dispositivo totalmente nuevo y en su estado original de empaque, deslindándose de garantías de fábrica posteriores.',
+
         ],
     },
     {

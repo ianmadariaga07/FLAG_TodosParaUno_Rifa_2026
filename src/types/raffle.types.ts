@@ -7,6 +7,10 @@ export interface TicketPackOption {
     readonly star: StarVariant;
 }
 
+export interface PrizeWinner {
+    readonly name: string;
+}
+
 export interface PrizeItem {
     readonly id: string;
     readonly place: string;
@@ -16,6 +20,7 @@ export interface PrizeItem {
     readonly description: string;
     readonly details: readonly string[];
     readonly theme: 'mariachi' | 'alexa' | 'amazon';
+    readonly winner?: PrizeWinner;
 }
 
 export interface OrganizerMember {

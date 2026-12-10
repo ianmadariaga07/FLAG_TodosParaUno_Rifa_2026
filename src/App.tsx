@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Ticket,
   ExternalLink,
   MessageCircle,
   Plus,
@@ -10,17 +9,17 @@ import {
   Sparkles,
   Check,
   ArrowUpRight,
-  ArrowRight,
   Calendar,
-  Clock,
-  Megaphone,
+  Trophy,
+  PlayCircle,
+  Heart,
 } from 'lucide-react';
 import {
   RAFFLE_CONFIG,
-  TICKET_PACK_OPTIONS,
   PRIZES_LIST,
   ARAGONENES_MEMBERS,
   RAFFLE_FAQS,
+  RAFFLE_RESULTS,
 } from './data/raffle.data';
 import { getSafeExternalUrl, buildSafeWhatsAppUrl } from './utils/security.utils';
 import {
@@ -35,26 +34,6 @@ import {
 } from './components/FlagStar';
 import { LegalModal } from './components/LegalModal';
 
-interface TimeLeft {
-  readonly days: number;
-  readonly hours: number;
-  readonly minutes: number;
-  readonly seconds: number;
-}
-
-function calculateTimeLeft(targetIso: string): TimeLeft {
-  const now = new Date().getTime();
-  const target = new Date(targetIso).getTime();
-  const diff = Math.max(0, target - now);
-
-  return {
-    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-    minutes: Math.floor((diff / 1000 / 60) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-  };
-}
-
 const NAV_ITEMS = [
   { id: 'la-rifa', label: 'Proyecto' },
   { id: 'la-beca', label: 'Beca' },
@@ -67,12 +46,8 @@ export default function App() {
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [selectedPrizeIndex, setSelectedPrizeIndex] = useState<number>(0);
-  const [selectedTicketPack, setSelectedTicketPack] = useState<number>(2);
   const [isScrolledPastHero, setIsScrolledPastHero] = useState<boolean>(false);
   const stickyTopRef = useRef<HTMLDivElement | null>(null);
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
-      calculateTimeLeft(RAFFLE_CONFIG.drawDateISO)
-  );
 
   // El Header se mantiene azul durante toda la sección azul (#la-rifa) y cambia a blanco exactamente al entrar a la sección blanca (#la-beca)
   useEffect(() => {
@@ -95,14 +70,6 @@ export default function App() {
     };
   }, []);
 
-  // Reloj regresivo en tiempo real hacia el 28 de noviembre de 2026 (2:00 PM)
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setTimeLeft(calculateTimeLeft(RAFFLE_CONFIG.drawDateISO));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (el) {
@@ -110,41 +77,31 @@ export default function App() {
     }
   };
 
-  const safeFormUrl = getSafeExternalUrl(RAFFLE_CONFIG.googleFormUrl);
   const safeOfficialCampaignUrl = getSafeExternalUrl(RAFFLE_CONFIG.officialCampaignUrl);
   const safeFoundationUrl = getSafeExternalUrl(RAFFLE_CONFIG.officialFoundationUrl);
+  const activePrize = PRIZES_LIST[selectedPrizeIndex];
 
   return (
-      <div id="inicio" className="min-h-screen flex flex-col bg-[#f8f8f6] text-slate-900 font-sans selection:bg-[#ee7d31] selection:text-white overflow-x-clip">
-        {/* CONTENEDOR FIJO SUPERIOR: CINTILLA ROJA DE AVISO + HEADER */}
+      <div id="inicio" className="min-h-screen flex flex-col bg-[#f8f8f6] text-slate-900 font-sans selection:bg-[#d49b27] selection:text-[#1a2542] overflow-x-clip">
+        {/* CONTENEDOR FIJO SUPERIOR: CINTILLA DORADA + HEADER */}
         <div ref={stickyTopRef} className="sticky top-0 z-40">
-          {/* CINTILLA FIJA DELGADA (VISIBLE EN MÓVIL Y ESCRITORIO) */}
-          <div className="bg-gradient-to-r from-[#991b1b] via-[#dc2626] to-[#e11d48] text-white border-b border-red-400/40 relative overflow-hidden">
-            <div className="max-w-[1440px] mx-auto px-3 sm:px-10 lg:px-16 py-1.5 sm:py-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-[11px] sm:text-xs font-bold leading-snug">
-              <span className="inline-flex items-center gap-1.5 bg-[#fde85f] text-slate-950 font-black uppercase tracking-wider px-2 py-0.5 rounded-full text-[10px] shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
-                Aviso importante
+          {/* CINTILLA FIJA DORADA PREMIUM CON BRILLO */}
+          <div className="gold-ribbon gold-shimmer">
+            <div className="max-w-[1440px] mx-auto px-3 sm:px-10 lg:px-16 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[11px] sm:text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 bg-[#1a2542] text-[#f6dc8a] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full text-[10px] shrink-0 shadow-xs">
+                <Trophy size={12} />
+                Sorteo realizado
               </span>
-              <span className="text-white/95">
-                Nueva fecha del sorteo:{' '}
-                <span className="line-through text-red-200/80 font-semibold mr-1">
-                  {RAFFLE_CONFIG.previousDrawDateShort}
-                </span>
-                <strong className="text-[#fde85f] font-extrabold">
-                  28 NOV · {RAFFLE_CONFIG.drawTimeText}
-                </strong>
-                <span className="hidden md:inline text-white/90 font-semibold">
-                  {' '}• Cierre de boletos: 1:00 PM
-                </span>
+              <span className="text-[#1a2542] font-bold">
+                ¡Gracias por participar! Ya está disponible el video oficial y la lista de ganadores.
               </span>
-              <a
-                  href={safeFormUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hidden sm:inline-flex items-center gap-0.5 underline decoration-[#fde85f] text-[#fde85f] hover:text-white font-extrabold transition"
+              <button
+                  type="button"
+                  onClick={() => scrollToSection('premios')}
+                  className="underline decoration-[#1a2542]/70 underline-offset-2 text-[#1a2542] hover:opacity-75 font-extrabold transition cursor-pointer"
               >
-                Apartar ahora <ArrowUpRight size={13} />
-              </a>
+                Ver ganadores →
+              </button>
             </div>
           </div>
 
@@ -223,40 +180,35 @@ export default function App() {
                   <ArrowUpRight size={14} />
                 </a>
 
-                <div
-                    className={`hidden sm:flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-full transition-colors whitespace-nowrap ${
+                <span
+                    className={`gold-shimmer hidden sm:inline-flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-2 rounded-full transition-colors whitespace-nowrap ${
                         isScrolledPastHero
-                            ? 'text-slate-700 bg-slate-100'
-                            : 'text-white bg-white/15 border border-white/25'
+                            ? 'gold-badge'
+                            : 'bg-[#f6dc8a]/20 text-[#fef3c7] border border-[#f6dc8a]/55'
                     }`}
                 >
-                  <Clock size={14} className={isScrolledPastHero ? 'text-[#ee7d31]' : 'text-[#fde85f]'} />
-                  <span>
-                    Sorteo en{' '}
-                    <strong className={isScrolledPastHero ? 'text-[#4187fb]' : 'text-[#fde85f]'}>
-                      {timeLeft.days === 1 ? '1 día' : `${timeLeft.days} días`}
-                    </strong>
-                  </span>
-                </div>
+                  <Check size={13} strokeWidth={3} />
+                  {RAFFLE_RESULTS.statusLabel}
+                </span>
 
-                <a
-                    href={safeFormUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-[#ee7d31] hover:bg-[#d96b22] text-white font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 rounded-full shadow-sm hover:shadow transition active:scale-95 whitespace-nowrap"
+                <button
+                    type="button"
+                    onClick={() => scrollToSection('premios')}
+                    className="gold-pill-btn gold-shimmer font-extrabold text-xs sm:text-sm px-5 sm:px-6 py-2.5 rounded-full active:scale-95 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  Apartar boleto
-                </a>
+                  <Trophy size={15} />
+                  <span>Conocer ganadores</span>
+                </button>
               </div>
             </div>
           </header>
         </div>
 
         <main className="flex-1">
-          {/* HERO SECTION — Ocupa todo el ancho visual con max-w-[1440px] como en todosparauno.org */}
+          {/* HERO SECTION */}
           <section id="la-rifa" className="bg-[#4187fb] text-white relative overflow-hidden py-12 sm:py-20 lg:py-24 px-5 sm:px-10 lg:px-16 scroll-mt-28">
             <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center relative z-10">
-              {/* Columna Izquierda (6 columnas amplias) */}
+              {/* Columna Izquierda */}
               <motion.div
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -277,7 +229,6 @@ export default function App() {
                   </a>
                 </div>
 
-                {/* Logo Oficial con estrellas en sus coordenadas originales */}
                 <TodosParaUnoLogo className="w-full max-w-[330px] sm:max-w-[440px] lg:max-w-[480px] h-auto -ml-2 block" />
 
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-light text-white leading-snug max-w-xl">
@@ -299,19 +250,18 @@ export default function App() {
                   >
                     todosparauno.org
                   </a>
-                  , sumamos esta rifa de <strong>200 boletos</strong> para lograr la beca de una persona más.
+                  , impulsamos esta rifa solidaria para lograr la beca de una persona más.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <a
-                      href={safeFormUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-[#ee7d31] hover:bg-[#d96b22] text-white font-bold text-sm sm:text-base px-8 py-4 rounded-full shadow-lg transition transform hover:-translate-y-0.5 inline-flex items-center gap-2"
+                  <button
+                      type="button"
+                      onClick={() => scrollToSection('premios')}
+                      className="gold-pill-btn gold-shimmer font-extrabold text-sm sm:text-base px-8 py-4 rounded-full transform hover:-translate-y-0.5 inline-flex items-center gap-2 cursor-pointer"
                   >
-                    <Ticket size={20} />
-                    <span>Registrar mi boleto ($100 MXN)</span>
-                  </a>
+                    <Trophy size={20} />
+                    <span>Conocer a los ganadores</span>
+                  </button>
                   <button
                       type="button"
                       onClick={() => scrollToSection('comite')}
@@ -322,182 +272,98 @@ export default function App() {
                 </div>
               </motion.div>
 
-              {/* Columna Derecha (6 columnas amplias) */}
+              {/* Columna Derecha: Video del Sorteo + Resumen Dorado */}
               <motion.div
+                  id="video-sorteo"
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.55, delay: 0.1 }}
-                  className="lg:col-span-6 space-y-7"
+                  className="lg:col-span-6"
               >
-                {/* ANUNCIO ROJO NEÓN — ESTILO OFERTA FLASH / NUEVA FECHA */}
-                <motion.div
-                    initial={{ opacity: 0, y: -12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.45, delay: 0.15 }}
-                    className="neon-red-banner relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#dc2626] via-[#e11d48] to-[#9f1239] border-2 border-[#ff6b86] p-4 sm:p-5 text-white"
-                >
-                  {/* Barrido de brillo diagonal */}
-                  <div
-                      aria-hidden="true"
-                      className="neon-shine-layer pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-                  />
+                <div className="relative bg-white text-slate-900 rounded-[2rem] p-5 sm:p-8 shadow-2xl border-4 border-[#f6dc8a]/65 space-y-5">
+                  <FlagStar variant="yellow" size={48} spinDuration={15} className="absolute -top-6 -right-4" />
+                  <FlagStar variant="pink" size={38} spinDuration={23} spinReverse className="absolute -bottom-5 -left-4" />
 
-                  <div className="relative z-10 space-y-3">
-                    {/* Fila superior de etiquetas */}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 bg-[#fde85f] text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-600 opacity-85" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600" />
-                        </span>
-                        <Megaphone size={13} strokeWidth={2.75} />
-                        Aviso importante
-                      </span>
-
-                      <span className="bg-black/25 border border-white/25 text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
-                        ¡7 días más para participar!
-                      </span>
-                    </div>
-
-                    {/* Bloque central estilo precio/fecha tachada -> nueva fecha */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-black/20 rounded-2xl px-4 py-3 border border-white/15">
-                      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-white/10 text-red-100/85 line-through decoration-2 decoration-[#fde85f] font-extrabold text-xs sm:text-sm tracking-wide">
-                          {RAFFLE_CONFIG.previousDrawDateShort}
-                        </span>
-                        <ArrowRight size={18} className="text-[#fde85f] shrink-0" strokeWidth={3} />
-                        <div>
-                          <span className="block text-[10px] uppercase tracking-widest text-red-100 font-bold leading-none">
-                            Nueva fecha oficial
-                          </span>
-                          <span className="text-base sm:text-xl font-black tracking-tight text-white leading-tight">
-                            Sábado 28 de Nov · <span className="text-[#fde85f]">{RAFFLE_CONFIG.drawTimeText}</span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Pie informativo de cierre de venta */}
-                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] sm:text-xs text-white/95 font-semibold">
-                      <span className="inline-flex items-start gap-1.5">
-                        <Clock size={13} className="text-[#fde85f] shrink-0 mt-0.5" />
-                        <span>
-                          Cierre de boletos: <strong className="text-[#fde85f]">mismo sábado 28 a la 1:00 PM</strong>
-                        </span>
-                      </span>
-                      <span className="text-red-100/90 text-[11px]">
-                        Boletos previos 100% vigentes
-                      </span>
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* TARJETA BLANCA DEL CONTADOR */}
-                <div className="relative bg-white text-slate-900 rounded-[2rem] p-7 sm:p-10 lg:p-11 shadow-2xl border-4 border-white/40 space-y-6">
-                  <FlagStar
-                      variant="yellow"
-                      size={52}
-                      spinDuration={15}
-                      className="absolute -top-6 -right-4"
-                  />
-                  <FlagStar
-                      variant="pink"
-                      size={40}
-                      spinDuration={23}
-                      spinReverse
-                      className="absolute -bottom-5 -left-4"
-                  />
-
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-5 gap-3">
-                    <div className="flex items-center gap-3.5">
-                      <FlagMarkLogo className="h-10 w-auto shrink-0" />
+                  {/* Encabezado */}
+                  <div className="flex flex-wrap items-center justify-between border-b border-slate-200 pb-4 gap-3">
+                    <div className="flex items-center gap-3">
+                      <FlagMarkLogo className="h-9 w-auto shrink-0" />
                       <div>
-                        <span className="text-xs font-extrabold uppercase tracking-widest text-[#ee7d31] block">
-                          Sorteo Oficial con Causa
+                        <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#b47b14] block">
+                          Video Oficial sin Cortes
                         </span>
-                        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                          Boleto Solidario Aragonenes
+                        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                          Sorteo Comité Aragonenes 2026
                         </h2>
                       </div>
                     </div>
-                    <div className="bg-[#e3edfe] text-[#4187fb] px-4 py-2.5 rounded-2xl text-right shrink-0">
-                      <span className="text-[10px] font-bold uppercase block">Aportación</span>
-                      <span className="text-xl sm:text-2xl font-extrabold">
-                        <AnimatedCounter value={RAFFLE_CONFIG.ticketPrice} prefix="$" suffix=" MXN" />
+                    <span className="gold-badge gold-shimmer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold">
+                      <Check size={14} strokeWidth={3} />
+                      Finalizado
+                    </span>
+                  </div>
+
+                  {/* Reproductor responsivo 16:9 de YouTube (corregido) */}
+                  <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#1a2542] shadow-inner border border-[#d4a02c]/35">
+                    <iframe
+                        className="absolute inset-0 w-full h-full border-0"
+                        src={`https://www.youtube.com/embed/${RAFFLE_RESULTS.youtubeVideoId}?rel=0&modestbranding=1`}
+                        title="Video oficial del sorteo Todos para Uno — Comité Aragonenes"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                    />
+                  </div>
+
+                  {/* Resumen rápido de ganadores en tono dorado elegante */}
+                  <div className="gold-winner-card gold-shimmer rounded-2xl p-4 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wider text-[#784c07]">
+                      <span className="flex items-center gap-1.5">
+                        <Trophy size={15} className="text-[#b47b14]" />
+                        Ganadores oficiales
                       </span>
+                      <span className="text-[11px] text-[#784c07]/80">{RAFFLE_RESULTS.drawCompletedDateText}</span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {PRIZES_LIST.map((prize) => (
+                          <div
+                              key={prize.id}
+                              className="flex items-center justify-between gap-3 bg-white/90 rounded-xl px-3.5 py-2.5 border border-[#d4a02c]/30 text-xs sm:text-sm shadow-2xs"
+                          >
+                            <div className="min-w-0 flex items-center gap-2">
+                              <span className="font-black text-[#9a670f] bg-[#fef3c7] px-2 py-0.5 rounded-md text-[11px] shrink-0">
+                                {prize.place}
+                              </span>
+                              <span className="font-extrabold text-[#1a2542] truncate">
+                                {prize.winner?.name}
+                              </span>
+                            </div>
+                            <span className="hidden sm:inline text-[11px] font-bold text-slate-500 shrink-0">
+                              {prize.title}
+                            </span>
+                          </div>
+                      ))}
                     </div>
                   </div>
 
-                  {/* CONTADOR REGRESIVO EN VIVO */}
-                  <div className="bg-[#f8f8f6] rounded-2xl p-5 border border-slate-200/80 space-y-3.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-600">
-                      <span className="flex items-center gap-1.5 text-[#4187fb]">
-                        <Calendar size={16} />
-                        Sorteo: {RAFFLE_CONFIG.drawShortDate} · {RAFFLE_CONFIG.drawTimeText}
-                      </span>
-                      <span className="text-[#ee7d31] uppercase tracking-wider">Tiempo restante</span>
-                    </div>
-
-                    <div className="grid grid-cols-4 gap-3 text-center">
-                      <div className="bg-white rounded-xl py-3 px-2 border border-slate-200 shadow-2xs">
-                      <span className="text-2xl sm:text-4xl font-extrabold text-[#4187fb] block leading-none">
-                        <AnimatedCounter value={timeLeft.days} duration={1.2} />
-                      </span>
-                        <span className="text-[11px] font-bold uppercase text-slate-500 mt-1.5 block">Días</span>
-                      </div>
-                      <div className="bg-white rounded-xl py-3 px-2 border border-slate-200 shadow-2xs">
-                      <span className="text-2xl sm:text-4xl font-extrabold text-[#4187fb] block leading-none">
-                        <AnimatedCounter value={timeLeft.hours} padZero={2} duration={1.2} />
-                      </span>
-                        <span className="text-[11px] font-bold uppercase text-slate-500 mt-1.5 block">Horas</span>
-                      </div>
-                      <div className="bg-white rounded-xl py-3 px-2 border border-slate-200 shadow-2xs">
-                      <span className="text-2xl sm:text-4xl font-extrabold text-[#4187fb] block leading-none">
-                        <AnimatedCounter value={timeLeft.minutes} padZero={2} duration={1.2} />
-                      </span>
-                        <span className="text-[11px] font-bold uppercase text-slate-500 mt-1.5 block">Min</span>
-                      </div>
-                      <div className="bg-white rounded-xl py-3 px-2 border border-slate-200 shadow-2xs">
-                      <span className="text-2xl sm:text-4xl font-extrabold text-[#ee7d31] block leading-none">
-                        {String(timeLeft.seconds).padStart(2, '0')}
-                      </span>
-                        <span className="text-[11px] font-bold uppercase text-slate-500 mt-1.5 block">Seg</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Cifras clave animadas */}
-                  <div className="grid grid-cols-3 gap-3.5 text-center">
-                    <div className="p-3.5 rounded-2xl bg-[#e3edfe]/60">
-                    <span className="text-lg sm:text-2xl font-extrabold text-[#4187fb] block">
-                      <AnimatedCounter value={RAFFLE_CONFIG.totalTickets} />
-                    </span>
-                      <span className="text-xs font-semibold text-slate-600">Boletos totales</span>
-                    </div>
-                    <div className="p-3.5 rounded-2xl bg-[#fdf2ea]">
-                    <span className="text-lg sm:text-2xl font-extrabold text-[#ee7d31] block">
-                      <AnimatedCounter value={RAFFLE_CONFIG.goalAmountMXN} prefix="$" />
-                    </span>
-                      <span className="text-xs font-semibold text-slate-600">Meta de emisión</span>
-                    </div>
-                    <div className="p-3.5 rounded-2xl bg-[#e3edfe]/60">
-                    <span className="text-lg sm:text-2xl font-extrabold text-[#4187fb] block">
-                      <AnimatedCounter value={3} suffix=" Premios" />
-                    </span>
-                      <span className="text-xs font-semibold text-slate-600">Ruleta en vivo</span>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                  <span className="text-slate-500 font-medium">
-                    Selección por ruleta virtual aleatoria independiente
-                  </span>
+                  {/* Pie con link a YouTube y Bases */}
+                  <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <a
+                        href={getSafeExternalUrl(RAFFLE_RESULTS.youtubeWatchUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="gold-badge gold-shimmer inline-flex items-center gap-1.5 font-extrabold px-3.5 py-1.5 rounded-full hover:brightness-98 transition"
+                    >
+                      <PlayCircle size={16} className="text-[#b47b14]" />
+                      Ver video en YouTube
+                    </a>
                     <button
                         type="button"
                         onClick={() => setIsLegalOpen(true)}
                         className="font-extrabold text-[#4187fb] hover:underline cursor-pointer"
                     >
-                      Leer bases legales →
+                      Bases legales y entrega →
                     </button>
                   </div>
                 </div>
@@ -505,7 +371,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* SECCIÓN LA BECA Y SIMULADOR — Ancho max-w-[1440px] */}
+          {/* SECCIÓN LA BECA Y AGRADECIMIENTO */}
           <section id="la-beca" className="bg-white py-16 sm:py-24 px-5 sm:px-10 lg:px-16 border-b border-slate-200 scroll-mt-28">
             <div className="max-w-[1440px] mx-auto space-y-14">
               <div className="space-y-3">
@@ -518,7 +384,7 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Tarjeta Azul Pastel (#e3edfe) */}
+                {/* Tarjeta Azul Pastel */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -554,13 +420,13 @@ export default function App() {
                         ))}
                       </div>
                       <span className="text-xs sm:text-sm text-slate-600 font-semibold mt-2 block">
-                      <AnimatedCounter value={24} /> meses de apoyo económico continuo
-                    </span>
+                        <AnimatedCounter value={24} /> meses de apoyo económico continuo
+                      </span>
                     </div>
                   </div>
                 </motion.div>
 
-                {/* Tarjeta Naranja Pastel (#fdf2ea) */}
+                {/* Tarjeta Naranja Pastel */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -579,121 +445,62 @@ export default function App() {
 
                   <ul className="space-y-3.5 text-sm sm:text-base font-bold text-slate-800">
                     <li className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-full bg-[#ee7d31] text-white flex items-center justify-center shrink-0">
-                      <Check size={14} strokeWidth={3} />
-                    </span>
+                      <span className="w-6 h-6 rounded-full bg-[#ee7d31] text-white flex items-center justify-center shrink-0">
+                        <Check size={14} strokeWidth={3} />
+                      </span>
                       <span>Acompañamiento para impulsar su desarrollo personal.</span>
                     </li>
                     <li className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-full bg-[#ee7d31] text-white flex items-center justify-center shrink-0">
-                      <Check size={14} strokeWidth={3} />
-                    </span>
+                      <span className="w-6 h-6 rounded-full bg-[#ee7d31] text-white flex items-center justify-center shrink-0">
+                        <Check size={14} strokeWidth={3} />
+                      </span>
                       <span>Sesiones grupales de formación en habilidades.</span>
                     </li>
                     <li className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-full bg-[#ee7d31] text-white flex items-center justify-center shrink-0">
-                      <Check size={14} strokeWidth={3} />
-                    </span>
+                      <span className="w-6 h-6 rounded-full bg-[#ee7d31] text-white flex items-center justify-center shrink-0">
+                        <Check size={14} strokeWidth={3} />
+                      </span>
                       <span>Una comunidad de pares que se convierte en una red propia.</span>
                     </li>
                   </ul>
                 </motion.div>
               </div>
 
-              {/* Simulador Interactivo de Boletos */}
+              {/* Tarjeta de cierre y agradecimiento con acento dorado */}
               <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="bg-[#f8f8f6] rounded-3xl p-7 sm:p-11 border border-slate-200/90"
+                  className="gold-winner-card gold-shimmer rounded-3xl p-7 sm:p-11 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6"
               >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                  <div className="lg:col-span-7 space-y-4">
-                  <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#ee7d31]">
-                    Meta de emisión Aragonenes: <AnimatedCounter value={200} /> boletos (<AnimatedCounter value={20000} prefix="$" suffix=" MXN" />)
+                <div className="space-y-2.5 max-w-2xl">
+                  <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9a670f]">
+                    <Heart size={16} className="text-[#b47b14]" />
+                    Campaña concluida • Comité Aragonenes
                   </span>
-                    <h3 className="text-2xl sm:text-4xl font-extrabold text-slate-900">
-                      ¡Haz posible una beca más!
-                    </h3>
-                    <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                      Elige cuántos boletos deseas apartar para calcular tu aportación y oportunidades en el sorteo:
-                    </p>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-2">
-                      {TICKET_PACK_OPTIONS.map((pack, idx) => {
-                        const active = selectedTicketPack === pack.count;
-                        return (
-                            <button
-                                key={pack.count}
-                                type="button"
-                                onClick={() => setSelectedTicketPack(pack.count)}
-                                className={`p-4 sm:p-5 rounded-2xl border-2 text-left transition cursor-pointer ${
-                                    active
-                                        ? 'bg-[#e3edfe]/60 border-[#4187fb] shadow-sm'
-                                        : 'bg-white border-slate-200 hover:border-slate-300'
-                                }`}
-                            >
-                              <div className="flex items-center gap-1.5">
-                                <FlagStar
-                                    variant={pack.star}
-                                    size={18}
-                                    spinDuration={14 + idx * 4}
-                                    spinReverse={idx % 2 === 1}
-                                />
-                                <span className="font-extrabold text-sm sm:text-base text-slate-900">{pack.label}</span>
-                              </div>
-                              <span className="text-xl sm:text-2xl font-extrabold text-[#4187fb] block mt-1.5">
-                            <AnimatedCounter
-                                value={pack.count * RAFFLE_CONFIG.ticketPrice}
-                                prefix="$"
-                            />{' '}
-                                <span className="text-xs">MXN</span>
-                          </span>
-                              <span className="text-xs text-slate-500 font-medium block mt-1">{pack.tag}</span>
-                            </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-5 bg-white rounded-3xl p-7 sm:p-8 border border-slate-200 shadow-md space-y-5">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
-                      <span className="text-xs font-bold uppercase text-slate-500">Tu aportación seleccionada</span>
-                      <span className="text-xs font-extrabold text-[#4187fb] bg-[#e3edfe] px-3 py-1 rounded-full">
-                      {selectedTicketPack} {selectedTicketPack === 1 ? 'boleto' : 'boletos'}
-                    </span>
-                    </div>
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-sm sm:text-base font-semibold text-slate-600">Total a aportar:</span>
-                      <span className="text-3xl sm:text-4xl font-extrabold text-slate-900">
-                      <AnimatedCounter
-                          value={selectedTicketPack * RAFFLE_CONFIG.ticketPrice}
-                          prefix="$"
-                          suffix=" MXN"
-                          duration={0.6}
-                      />
-                    </span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                      Participas con <strong>{selectedTicketPack} {selectedTicketPack === 1 ? 'folio' : 'folios'}</strong> en la
-                      ruleta virtual del {RAFFLE_CONFIG.drawShortDate} ({RAFFLE_CONFIG.drawTimeText}) por la Hora de Mariachi, el Amazon Echo (Alexa) y la Tarjeta Amazon de $500.
-                    </p>
-                    <a
-                        href={safeFormUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-4 px-6 rounded-full bg-[#ee7d31] hover:bg-[#d96b22] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md transition"
-                    >
-                      <Ticket size={19} />
-                      <span>Registrar {selectedTicketPack} {selectedTicketPack === 1 ? 'boleto' : 'boletos'}</span>
-                    </a>
-                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-[#1a2542]">
+                    ¡Muchas gracias a todas las personas que sumaron su parte!
+                  </h3>
+                  <p className="text-sm sm:text-base text-[#5c3d0c] leading-relaxed">
+                    La etapa de venta de boletos finalizó el {RAFFLE_RESULTS.drawCompletedDateText}. Todo lo recaudado con los{' '}
+                    <strong>{RAFFLE_RESULTS.finalTicketsSold} boletos</strong> registrados suma directamente al fondo de becas de
+                    la Fundación FLAG IAP.
+                  </p>
                 </div>
+                <a
+                    href={safeOfficialCampaignUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-[#1a2542] hover:bg-[#25355e] text-[#f6dc8a] font-extrabold text-sm sm:text-base px-7 py-4 rounded-full shadow-md transition shrink-0 inline-flex items-center gap-2"
+                >
+                  <span>Seguir apoyando en todosparauno.org</span>
+                  <ExternalLink size={17} />
+                </a>
               </motion.div>
             </div>
           </section>
 
-          {/* PREMIOS — Con Animación en Onda (WaveHeading) + Animaciones de Scroll Dinámicas */}
+          {/* PREMIOS Y GANADORES */}
           <section id="premios" className="py-16 sm:py-24 px-5 sm:px-10 lg:px-16 max-w-[1440px] mx-auto scroll-mt-28">
             <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -701,20 +508,21 @@ export default function App() {
                 viewport={{ once: true }}
                 className="max-w-3xl space-y-3 mb-12"
             >
-            <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#ee7d31] block">
-              Sorteo {RAFFLE_CONFIG.drawShortDate} • {RAFFLE_CONFIG.drawTimeText}
-            </span>
+              <span className="gold-badge gold-shimmer inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest px-3.5 py-1.5 rounded-full">
+                <Trophy size={14} className="text-[#b47b14]" />
+                Resultados Oficiales • {RAFFLE_CONFIG.drawShortDate}
+              </span>
               <WaveHeading
-                  text="Conoce los 3 premios del sorteo."
+                  text="Conoce a los ganadores de los 3 premios del sorteo."
                   className="text-3xl sm:text-5xl lg:text-6xl text-[#4187fb]"
               />
               <p className="text-base sm:text-lg text-slate-600 pt-1">
-                Selecciona cada lugar para conocer sus detalles. Todos los premios pueden ser transferidos a un tercero o donados directamente a la Fundación FLAG.
+                Selecciona cada lugar para consultar los detalles del premio y entrega. Todos los premios pueden ser transferidos a un tercero o donados directamente a la Fundación FLAG.
               </p>
             </motion.div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              {/* Tarjetas Selectoras con entrada escalonada al hacer scroll */}
+              {/* Tarjetas Selectoras */}
               <div className="lg:col-span-5 space-y-4">
                 {PRIZES_LIST.map((prize, idx) => {
                   const isSelected = selectedPrizeIndex === idx;
@@ -731,8 +539,8 @@ export default function App() {
                           whileTap={{ scale: 0.99 }}
                           className={`w-full text-left p-6 sm:p-7 rounded-3xl transition-colors cursor-pointer border-2 flex items-start justify-between gap-4 ${
                               isSelected
-                                  ? 'bg-white border-[#4187fb] shadow-lg'
-                                  : 'bg-white/75 hover:bg-white border-transparent hover:border-slate-200'
+                                  ? 'bg-white border-[#d49b27] shadow-lg'
+                                  : 'bg-white/75 hover:bg-white border-transparent hover:border-[#d49b27]/40'
                           }`}
                       >
                         <div className="space-y-1.5">
@@ -744,8 +552,8 @@ export default function App() {
                                 spinReverse={idx === 1}
                             />
                             <span className="text-xs font-extrabold uppercase tracking-wider text-[#ee7d31]">
-                          {prize.place} • {prize.badge}
-                        </span>
+                              {prize.place} • {prize.badge}
+                            </span>
                           </div>
                           <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                             {prize.title}
@@ -753,20 +561,28 @@ export default function App() {
                           <p className="text-xs sm:text-sm text-slate-600">
                             {prize.highlight}
                           </p>
+                          {prize.winner && (
+                              <div className="pt-2 flex flex-wrap items-center gap-2">
+                                <span className="gold-badge gold-shimmer inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full">
+                                  <Trophy size={13} className="text-[#b47b14]" />
+                                  Ganador(a): {prize.winner.name}
+                                </span>
+                              </div>
+                          )}
                         </div>
                         <span
                             className={`w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-xs shrink-0 mt-1 transition-colors ${
-                                isSelected ? 'bg-[#4187fb] text-white' : 'bg-slate-100 text-slate-500'
+                                isSelected ? 'bg-[#1a2542] text-[#f6dc8a]' : 'bg-slate-100 text-slate-500'
                             }`}
                         >
-                      0{idx + 1}
-                    </span>
+                          0{idx + 1}
+                        </span>
                       </motion.button>
                   );
                 })}
               </div>
 
-              {/* Tarjeta Principal del Premio Activo con animación de entrada por scroll + transición */}
+              {/* Tarjeta Principal del Premio Activo */}
               <motion.div
                   initial={{ opacity: 0, x: 28, y: 20 }}
                   whileInView={{ opacity: 1, x: 0, y: 0 }}
@@ -776,12 +592,12 @@ export default function App() {
               >
                 <AnimatePresence mode="wait">
                   <motion.div
-                      key={PRIZES_LIST[selectedPrizeIndex].id}
+                      key={activePrize.id}
                       initial={{ opacity: 0, y: 14, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -14, scale: 0.98 }}
                       transition={{ duration: 0.28 }}
-                      className="bg-white rounded-[2rem] p-8 sm:p-12 border border-slate-200 shadow-xl relative overflow-hidden"
+                      className="bg-white rounded-[2rem] p-8 sm:p-12 border border-[#d4a02c]/35 shadow-xl relative overflow-hidden"
                   >
                     <FlagStar
                         variant={selectedPrizeIndex === 0 ? 'yellow' : selectedPrizeIndex === 1 ? 'blueberry' : 'pink'}
@@ -792,47 +608,54 @@ export default function App() {
 
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                       <div className="md:col-span-5 bg-[#e3edfe]/60 rounded-3xl p-7 flex flex-col items-center justify-center">
-                        <PrizeIllustration theme={PRIZES_LIST[selectedPrizeIndex].theme} />
+                        <PrizeIllustration theme={activePrize.theme} />
                         <span className="mt-3 text-xs font-extrabold uppercase tracking-wider text-[#4187fb] bg-white px-3.5 py-1 rounded-full shadow-2xs">
-                        {PRIZES_LIST[selectedPrizeIndex].place}
-                      </span>
+                          {activePrize.place}
+                        </span>
                       </div>
 
                       <div className="md:col-span-7 space-y-4">
-                      <span className="text-xs font-extrabold uppercase tracking-wider text-[#ee7d31]">
-                        {PRIZES_LIST[selectedPrizeIndex].badge}
-                      </span>
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-[#ee7d31]">
+                          {activePrize.badge}
+                        </span>
                         <h3 className="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-                          {PRIZES_LIST[selectedPrizeIndex].title}
+                          {activePrize.title}
                         </h3>
                         <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                          {PRIZES_LIST[selectedPrizeIndex].description}
+                          {activePrize.description}
                         </p>
 
                         <ul className="space-y-2.5 pt-2">
-                          {PRIZES_LIST[selectedPrizeIndex].details.map((detail, i) => (
+                          {activePrize.details.map((detail, i) => (
                               <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm font-semibold text-slate-700">
-                            <span className="w-5 h-5 rounded-full bg-[#ee7d31] text-white flex items-center justify-center shrink-0 mt-0.5">
-                              <Check size={12} strokeWidth={3} />
-                            </span>
+                                <span className="w-5 h-5 rounded-full bg-[#ee7d31] text-white flex items-center justify-center shrink-0 mt-0.5">
+                                  <Check size={12} strokeWidth={3} />
+                                </span>
                                 <span>{detail}</span>
                               </li>
                           ))}
                         </ul>
 
-                        <div className="pt-4 flex flex-wrap items-center gap-4">
-                          <a
-                              href={safeFormUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="bg-[#ee7d31] hover:bg-[#d96b22] text-white font-bold text-xs sm:text-sm px-7 py-3.5 rounded-full shadow-sm transition"
-                          >
-                            Participar por este premio
-                          </a>
+                        <div className="pt-4 space-y-3">
+                          {activePrize.winner && (
+                              <div className="gold-winner-card gold-shimmer p-4 rounded-2xl space-y-1">
+                                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9a670f] flex items-center gap-1.5">
+                                  <Trophy size={14} className="text-[#b47b14]" />
+                                  Ganador(a) confirmado(a) • {activePrize.place}
+                                </span>
+                                <p className="text-lg sm:text-xl font-black text-[#1a2542]">
+                                  {activePrize.winner.name}
+                                </p>
+                                <p className="text-xs text-[#5c3d0c]/90">
+                                  El comité se pondrá en contacto para coordinar la entrega. Plazo de confirmación hasta el{' '}
+                                  <strong>{RAFFLE_RESULTS.claimDeadlineText}</strong>.
+                                </p>
+                              </div>
+                          )}
                           <button
                               type="button"
                               onClick={() => setIsLegalOpen(true)}
-                              className="text-xs sm:text-sm font-bold text-[#4187fb] hover:underline cursor-pointer px-2 py-2"
+                              className="text-xs sm:text-sm font-bold text-[#4187fb] hover:underline cursor-pointer px-1 py-1"
                           >
                             Ver cláusula legal →
                           </button>
@@ -845,7 +668,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* COMITÉ ORGANIZADOR ARAGONENES — Ancho max-w-[1440px] */}
+          {/* COMITÉ ORGANIZADOR ARAGONENES */}
           <section id="comite" className="bg-[#4187fb] text-white py-16 sm:py-24 px-5 sm:px-10 lg:px-16 scroll-mt-28">
             <div className="max-w-[1440px] mx-auto space-y-12">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -858,24 +681,27 @@ export default function App() {
                     Comité Organizador Aragonenes.
                   </h2>
                   <p className="text-base sm:text-lg text-white/95">
-                    ¿Prefieres comprar tu boleto físico en la FES Aragón o pedir los datos de transferencia por mensaje? Escríbele por WhatsApp a cualquiera de nosotros o sube tu comprobante al formulario:
+                    ¿Resultaste ganador o tienes alguna duda sobre la entrega de premios y el cierre de la campaña? Escríbele por WhatsApp a cualquiera de los integrantes del comité:
                   </p>
                 </div>
 
                 <a
-                    href={safeFormUrl}
+                    href={getSafeExternalUrl(RAFFLE_RESULTS.youtubeWatchUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-[#ee7d31] hover:bg-[#d96b22] text-white font-extrabold text-sm sm:text-base px-8 py-4 rounded-full shadow-lg transition shrink-0 inline-flex items-center gap-2 self-start md:self-auto"
+                    className="gold-pill-btn gold-shimmer font-extrabold text-sm sm:text-base px-8 py-4 rounded-full shrink-0 inline-flex items-center gap-2 self-start md:self-auto"
                 >
-                  <span>Formulario de Registro (Google Forms)</span>
-                  <ExternalLink size={17} />
+                  <PlayCircle size={19} />
+                  <span>Ver video oficial del sorteo</span>
                 </a>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {ARAGONENES_MEMBERS.map((member, index) => {
-                  const safeWaUrl = buildSafeWhatsAppUrl(member.whatsappNumber, member.defaultMessage);
+                  const safeWaUrl = buildSafeWhatsAppUrl(
+                      member.whatsappNumber,
+                      `¡Hola ${member.name}! Te escribo respecto a los resultados de la rifa Todos para Uno del Comité Aragonenes.`
+                  );
                   return (
                       <motion.a
                           key={member.id}
@@ -901,19 +727,19 @@ export default function App() {
                         </div>
 
                         <div className="my-6">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
-                        Equipo Aragonenes
-                      </span>
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+                            Equipo Aragonenes
+                          </span>
                           <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
                             {member.name}
                           </h3>
                         </div>
 
-                        <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#4187fb] group-hover:text-[#ee7d31] transition">
-                      <span className="inline-flex items-center gap-1.5">
-                        <MessageCircle size={17} />
-                        Enviar WhatsApp
-                      </span>
+                        <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#4187fb] group-hover:text-[#b47b14] transition">
+                          <span className="inline-flex items-center gap-1.5">
+                            <MessageCircle size={17} />
+                            Enviar WhatsApp
+                          </span>
                           <ArrowUpRight size={17} />
                         </div>
                       </motion.a>
@@ -942,8 +768,8 @@ export default function App() {
                         >
                           <span>{faq.question}</span>
                           <span className="text-[#4187fb] shrink-0">
-                        {isOpen ? <Minus size={20} /> : <Plus size={20} />}
-                      </span>
+                            {isOpen ? <Minus size={20} /> : <Plus size={20} />}
+                          </span>
                         </button>
                         <AnimatePresence>
                           {isOpen && (
@@ -968,14 +794,14 @@ export default function App() {
                     onClick={() => setIsLegalOpen(true)}
                     className="inline-flex items-center gap-2 text-sm font-extrabold text-[#4187fb] hover:underline cursor-pointer"
                 >
-                  <ShieldCheck size={19} className="text-[#ee7d31]" />
+                  <ShieldCheck size={19} className="text-[#b47b14]" />
                   <span>Abrir documento íntegro de Términos y Condiciones Oficiales</span>
                 </button>
               </div>
             </div>
           </section>
 
-          {/* PRE-FOOTER AMARILLO OFICIAL (#fde85f) DE TODOSPARAUNO.ORG */}
+          {/* PRE-FOOTER AMARILLO OFICIAL */}
           <section className="bg-[#fde85f] text-slate-950 py-16 sm:py-24 px-5 sm:px-10 lg:px-16">
             <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-center gap-10 md:gap-16">
               <TodosParaUnoLogo darkText className="w-60 sm:w-72 h-auto shrink-0" />
@@ -986,7 +812,7 @@ export default function App() {
                 </p>
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
                   <a
-                      href={safeFormUrl}
+                      href={safeOfficialCampaignUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="bg-[#4187fb] hover:bg-blue-600 text-white font-bold text-sm sm:text-base px-8 py-3.5 rounded-full shadow-md transition"
@@ -994,7 +820,7 @@ export default function App() {
                     Suma tu parte
                   </a>
                   <span className="text-xs sm:text-sm font-bold text-slate-900">
-                    ¡Nueva fecha: 28 de noviembre · {RAFFLE_CONFIG.drawTimeText}!
+                    ¡Gracias por participar! Sorteo finalizado
                   </span>
                 </div>
               </div>
@@ -1002,10 +828,9 @@ export default function App() {
           </section>
         </main>
 
-        {/* FOOTER ESTILO OFICIAL TODOSPARAUNO.ORG (#4187fb) CON LINKS CORREGIDOS Y SIN DATOS FISCALES */}
+        {/* FOOTER OFICIAL */}
         <footer className="bg-[#4187fb] text-white py-14 sm:py-16 px-5 sm:px-10 lg:px-16">
           <div className="max-w-[1440px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 items-start">
-            {/* Columna 1: Logo Blanco Oficial */}
             <div className="lg:col-span-5 space-y-5">
               <a
                   href={safeFoundationUrl}
@@ -1068,7 +893,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Columna 2: Enlaces Institucionales */}
             <div className="lg:col-span-2 space-y-3 text-sm font-medium">
               <a
                   href={getSafeExternalUrl(RAFFLE_CONFIG.aboutUrl)}
@@ -1104,7 +928,6 @@ export default function App() {
               </a>
             </div>
 
-            {/* Columna 3: Medios Oficiales */}
             <div className="lg:col-span-3 space-y-3 text-sm font-medium">
               <a
                   href={getSafeExternalUrl(RAFFLE_CONFIG.socialLinks.email)}
@@ -1141,7 +964,6 @@ export default function App() {
               </a>
             </div>
 
-            {/* Columna 4: Aviso de privacidad y Bases de la Rifa */}
             <div className="lg:col-span-2 space-y-3 text-sm font-medium">
               <a
                   href={getSafeExternalUrl(RAFFLE_CONFIG.privacyUrl)}
